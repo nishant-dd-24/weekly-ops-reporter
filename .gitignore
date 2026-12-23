@@ -18,5 +18,6 @@ output/
 # Editors and OS
 .idea/
 .vscode/
+.serena/
 .DS_Store
 ~$*.xlsx
