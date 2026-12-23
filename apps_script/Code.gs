@@ -28,6 +28,8 @@ const ANOMALY_HEADERS = [
 ];
 
 const STATUSES = ['SHIPPED', 'PENDING', 'CANCELLED', 'REFUNDED'];
+// Valid orders that count as orders but bring in no money.
+const NON_REVENUE_STATUSES = ['CANCELLED', 'REFUNDED'];
 const STATUS_ALIASES = { CANCELED: 'CANCELLED' };
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const UNCATEGORIZED = 'Uncategorized';
@@ -367,15 +369,16 @@ function computeKpis_(orders) {
   return { current, previous, change };
 }
 
-/** Every valid order counts towards revenue, whatever its status. */
+/** Cancelled and refunded orders count as orders, but not towards revenue. */
 function weekMetrics_(orders) {
-  const revenue = orders.reduce((total, order) => total + order.amount, 0);
+  const paying = orders.filter((order) => !NON_REVENUE_STATUSES.includes(order.status));
+  const revenue = paying.reduce((total, order) => total + order.amount, 0);
   const shipped = orders.filter((order) => order.status === 'SHIPPED').length;
   const count = orders.length;
   return {
     revenue,
     orders: count,
-    averageOrder: count ? revenue / count : 0,
+    averageOrder: paying.length ? revenue / paying.length : 0,
     fulfillmentPct: count ? (shipped * 100) / count : 0,
   };
 }
@@ -541,9 +544,9 @@ function renderDigest_(report, spreadsheetUrl) {
     `${heading('Data cleaning')}${table}${audit}</table>` +
     `<p style="margin:24px 0;"><a href="${spreadsheetUrl}" style="color:${COLORS.accent};">` +
     'Open the spreadsheet</a></p>' +
-    `<p style="margin:0;font-size:14px;line-height:20px;${muted}">Revenue: Sum of all valid ` +
-    'orders, including pending, cancelled and refunded ones. Orders with a zero, negative or ' +
-    'unreadable amount are left out.<br>Fulfillment rate: Shipped orders as a share of all valid ' +
+    `<p style="margin:0;font-size:14px;line-height:20px;${muted}">Revenue: Sum of shipped ` +
+    'and pending orders. Cancelled and refunded orders, and rows with an invalid amount, are ' +
+    'left out.<br>Fulfillment rate: Shipped orders as a share of all valid ' +
     'orders. The change is relative, not in percentage points.</p></div>'
   );
 }

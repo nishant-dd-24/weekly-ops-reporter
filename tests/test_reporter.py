@@ -63,7 +63,7 @@ def test_wow_kpi_calculations_exact(tmp_path: Path) -> None:
         header
         + "C1,2026-12-21,Ironside Machine Works,A1,100.00,shipped\n"
         + 'C2,12/21/2026,Maple Street Books,A1,"$250.50",PENDING\n'
-        + "C3,21-Dec-2026,Cedar & Pine Architects,A1,49.50,Shipped\n"
+        + "C3,21-Dec-2026,Cedar & Pine Architects,A1,99.50,Shipped\n"
         + "C4,2026-12-22,Harborview Dental Group,A1,200.00,cancelled\n"
     )
     (tmp_path / "orders_prev_week.csv").write_text(
@@ -71,28 +71,30 @@ def test_wow_kpi_calculations_exact(tmp_path: Path) -> None:
         + "P1,2026-12-14,Ironside Machine Works,A1,400.00,SHIPPED\n"
         + "P2,2026-12-14,Maple Street Books,A1,200.00,SHIPPED\n"
         + "P3,2026-12-15,Cedar & Pine Architects,A1,100.00,SHIPPED\n"
-        + "P4,2026-12-15,Harborview Dental Group,A1,60.00,SHIPPED\n"
+        + "P4,2026-12-15,Harborview Dental Group,A1,100.00,SHIPPED\n"
         + "P5,2026-12-16,Harborview Dental Group,A1,40.00,REFUNDED\n"
     )
 
     kpis = compute_kpis(clean_orders(tmp_path).orders)
 
-    # 100.00 + 250.50 + 49.50 + 200.00 = 600.00 over 4 orders, 2 of them shipped
-    assert kpis.current.total_revenue == Decimal("600.00")
+    # 100.00 + 250.50 + 99.50 = 450.00 over 3 orders. The cancelled 200.00 is not revenue,
+    # but it is one of the 4 orders, 2 of which shipped.
+    assert kpis.current.total_revenue == Decimal("450.00")
     assert kpis.current.order_count == 4
     assert kpis.current.avg_order_value == Decimal("150.00")
     assert kpis.current.fulfillment_rate_pct == Decimal("50")
 
-    # 400 + 200 + 100 + 60 + 40 = 800.00 over 5 orders, 4 of them shipped
+    # 400 + 200 + 100 + 100 = 800.00 over 4 orders. The refunded 40.00 is not revenue,
+    # but it is one of the 5 orders, 4 of which shipped.
     assert kpis.previous.total_revenue == Decimal("800.00")
     assert kpis.previous.order_count == 5
-    assert kpis.previous.avg_order_value == Decimal("160.00")
+    assert kpis.previous.avg_order_value == Decimal("200.00")
     assert kpis.previous.fulfillment_rate_pct == Decimal("80")
 
     assert kpis.wow_delta_pct == {
-        "total_revenue": Decimal("-25"),  # 600 / 800
+        "total_revenue": Decimal("-43.75"),  # 450 / 800
         "order_count": Decimal("-20"),  # 4 / 5
-        "avg_order_value": Decimal("-6.25"),  # 150 / 160
+        "avg_order_value": Decimal("-25"),  # 150 / 200
         "fulfillment_rate_pct": Decimal("-37.5"),  # 50 / 80
     }
 
@@ -117,8 +119,9 @@ def test_anomaly_detection_flags_stalled_and_invalid(samples: Path) -> None:
     assert "SO-10438" not in set(report.orders["order_id"])
     assert {"SO-10421", "SO-10424"} <= set(report.orders["order_id"])
     current = report.orders[report.orders["period"] == "current"]
-    assert report.kpis.current.total_revenue == sum(current["amount"])
     assert (current["amount"] > 0).all()
+    paying = current[current["status"].isin(["SHIPPED", "PENDING"])]
+    assert report.kpis.current.total_revenue == sum(paying["amount"])
 
 
 def test_workbook_tabs_formulas_and_chart(output: Path) -> None:
@@ -141,7 +144,7 @@ def test_workbook_tabs_formulas_and_chart(output: Path) -> None:
 
 def test_html_digest_rendered_and_logged(output: Path) -> None:
     digest = (output / "weekly_digest.html").read_text(encoding="utf-8")
-    assert "$13,476.49" in digest
+    assert "$13,172.51" in digest
     assert "4 items need attention" in digest
     assert "SO-10421" in digest
 
@@ -149,5 +152,5 @@ def test_html_digest_rendered_and_logged(output: Path) -> None:
     assert len(entries) == 1
     entry = json.loads(entries[0])
     assert entry["status"] == "mock"
-    assert entry["total_revenue"] == "13476.49"
+    assert entry["total_revenue"] == "13172.51"
     assert entry["anomaly_count"] == 4

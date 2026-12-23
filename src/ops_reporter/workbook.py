@@ -26,7 +26,12 @@ from openpyxl.utils.units import cm_to_EMU
 from openpyxl.worksheet.worksheet import Worksheet
 
 from ops_reporter import theme
-from ops_reporter.analytics import METRIC_DEFINITIONS, METRIC_LABELS, Report
+from ops_reporter.analytics import (
+    METRIC_DEFINITIONS,
+    METRIC_LABELS,
+    NON_REVENUE_STATUSES,
+    Report,
+)
 from ops_reporter.config import ReportError
 
 KPI_TAB = "Executive_KPIs"
@@ -68,6 +73,7 @@ PERIOD = f"{ORDERS_TAB}!$A:$A"
 CATEGORY = f"{ORDERS_TAB}!$G:$G"
 AMOUNT = f"{ORDERS_TAB}!$H:$H"
 STATUS = f"{ORDERS_TAB}!$I:$I"
+COUNTS_AS_REVENUE = ",".join(f'{STATUS},"<>{status}"' for status in NON_REVENUE_STATUSES)
 
 KPI_HEADER_ROW = 5
 KPI_FIRST_ROW = KPI_HEADER_ROW + 1
@@ -144,9 +150,12 @@ def _fill_metrics(sheet: Worksheet, report: Report) -> int:
     headers = ["Metric", "This week", "Previous week", "WoW change", "How it is calculated"]
     _write_header(sheet, KPI_HEADER_ROW, headers, right_aligned={2, 3, 4})
     formulas = {
-        "total_revenue": ('=SUMIFS({amount},{period},"{week}")', MONEY),
+        "total_revenue": ('=SUMIFS({amount},{period},"{week}",{counts})', MONEY),
         "order_count": ('=COUNTIFS({period},"{week}")', COUNT),
-        "avg_order_value": ('=IFERROR(AVERAGEIFS({amount},{period},"{week}"),0)', MONEY),
+        "avg_order_value": (
+            '=IFERROR(AVERAGEIFS({amount},{period},"{week}",{counts}),0)',
+            MONEY,
+        ),
         "fulfillment_rate_pct": (
             '=IFERROR(COUNTIFS({period},"{week}",{status},"SHIPPED")'
             '/COUNTIFS({period},"{week}"),0)',
@@ -160,7 +169,13 @@ def _fill_metrics(sheet: Worksheet, report: Report) -> int:
                 sheet,
                 row,
                 column,
-                formula.format(amount=AMOUNT, period=PERIOD, status=STATUS, week=week),
+                formula.format(
+                    amount=AMOUNT,
+                    period=PERIOD,
+                    status=STATUS,
+                    counts=COUNTS_AS_REVENUE,
+                    week=week,
+                ),
                 number_format,
             )
             cell.font = _font(bold=column == 2)
@@ -186,7 +201,9 @@ def _fill_categories(sheet: Worksheet, report: Report, header_row: int) -> int:
     for row, item in enumerate(report.categories, start=first):
         _write(sheet, row, 1, item.category)
         for column, week in ((2, "current"), (3, "previous")):
-            formula = f'=SUMIFS({AMOUNT},{PERIOD},"{week}",{CATEGORY},"="&$A{row})'
+            formula = (
+                f'=SUMIFS({AMOUNT},{PERIOD},"{week}",{CATEGORY},"="&$A{row},{COUNTS_AS_REVENUE})'
+            )
             _write_formula(sheet, row, column, formula, MONEY)
         _write_formula(sheet, row, 4, _change_formula(row), CHANGE)
 
