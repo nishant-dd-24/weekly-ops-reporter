@@ -1,0 +1,32 @@
+flowchart LR
+    current["orders_current_week.csv"]
+    previous["orders_prev_week.csv"]
+    lookup["categories_lookup.csv"]
+
+    clean["Clean<br/>Normalize dates, amounts, statuses<br/>Drop blank rows, dedupe by order ID<br/>Quarantine unreadable rows<br/>Count every row"]
+    kpis["Weekly KPIs<br/>Revenue, orders, average order,<br/>fulfillment, week-over-week change"]
+    anomalies["Anomaly rules<br/>Stalled orders, invalid rows,<br/>revenue drops"]
+    workbook["Excel dashboard<br/>3 tabs, live formulas, chart"]
+    digest["Email digest<br/>Mock: HTML file and send log<br/>Live: SMTP with workbook attached"]
+
+    current --> clean
+    previous --> clean
+    lookup --> clean
+    clean -->|clean orders| kpis
+    clean -->|clean orders and quarantined rows| anomalies
+    kpis --> anomalies
+    kpis --> workbook
+    kpis --> digest
+    anomalies --> workbook
+    anomalies --> digest
+
+    subgraph sheets["Google Sheets version, same cleaning and anomaly rules"]
+        direction LR
+        drive["Drive folder<br/>The same three CSV files"]
+        script["Code.gs<br/>Trigger: Mondays, 8 to 9 AM"]
+        tabs["Google Sheet<br/>Cleaned orders and action list"]
+        mail["Email digest<br/>Sent with MailApp"]
+        drive --> script
+        script --> tabs
+        script --> mail
+    end
