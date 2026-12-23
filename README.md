@@ -78,7 +78,9 @@ The audit on the first tab checks that rows read = blank + duplicates + quaranti
 
 ### How the numbers are defined
 
-- **Revenue** is the sum of all valid orders, **including pending, cancelled and refunded ones**. Only rows with a zero, negative or unreadable value are left out. If your business reports net revenue, change this in `_week_metrics` and `revenue_by_category` in `analytics.py`, the formulas in `workbook.py`, and `weekMetrics_` in `Code.gs`.
+- **Revenue** is the sum of shipped and pending orders. **Cancelled and refunded orders are left out**, and so are rows with a zero, negative or unreadable value. To change which statuses are left out, edit `NON_REVENUE_STATUSES` in `analytics.py` and `Code.gs`, along with the definitions shown to readers.
+- **Orders** counts all valid orders, including cancelled and refunded ones.
+- **Average order value** is revenue divided by the orders that count towards it.
 - **Fulfillment rate** is shipped orders divided by all valid orders.
 - **Week-over-week change** is relative for every metric. A fulfillment rate that goes from 80% to 50% shows as -37.5%. It shows `n/a` if the previous week is zero.
 - **Stalled orders** are pending orders in the current export that are more than 5 days old. They still count towards revenue.
