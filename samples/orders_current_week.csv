@@ -1,0 +1,31 @@
+ Order_ID ,Order_Date,CUSTOMER,Sku, Amount,STATUS 
+SO-10421,12/15/2026,Tidewater Freight Services,FUR-1002,"$1,498.00",PENDING
+SO-10424,16-Dec-2026,"Redwood County Unified School District, Facilities and Maintenance Office",CLN-4002,"$1,196.00", pending 
+SO-10425,12/17/2026,Maple Street Books,BRK-3001,$61.50,Shipped
+SO-10426,2026-12-17,Harborview Dental Group,BRK-3001,$184.50,Shipped
+SO-10427,12/17/2026,Cedar & Pine Architects,ELC-2001,"$1,250.00",  shipped 
+SO-10428,17-Dec-2026,Lakeshore Veterinary Clinic,cln-4001,96.00,SHIPPED
+
+SO-10429,2026-12-18,Summit Ridge Credit Union,FUR-1001,"$1,316.00",PENDING
+SO-10430,12/18/2026, Ironside Machine Works,OFC-5002,$447.00,shipped
+SO-10431,18-Dec-2026,Northgate Physical Therapy,BRK-3002,$72.25,Shipped 
+SO-10432,2026-12-18,Bluebonnet Learning Center,OFC-5001,$239.94,SHIPPED
+SO-10432,2026-12-18,Bluebonnet Learning Center,OFC-5001,$239.94,SHIPPED
+SO-10433,12/19/2026,Maple Street Books,ELC-2002,$159.98, Cancelled
+SO-10434,19-Dec-2026,Harborview Dental Group,ELC-2001,$625.00,Shipped
+SO-10435,2026-12-19,Tidewater Freight Services,OFC-5001,$319.92,SHIPPED
+,,,,,
+SO-10436,12/20/2026,Cedar & Pine Architects,FUR-1001,$658.00,shipped
+SO-10437,20-Dec-2026,Summit Ridge Credit Union,BRK-3001,$246.00,SHIPPED
+SO-10438,2026-12-20,Lakeshore Veterinary Clinic,OFC-5002,-50.00,PENDING
+SO-10439,12/20/2026,Ironside Machine Works,CLN-4001,$192.00,PENDING
+SO-10440,2026-12-21,"Redwood County Unified School District, Facilities and Maintenance Office",OFC-5001,"$1,199.70",  shipped 
+SO-10441,12/21/2026,Northgate Physical Therapy,FUR-1001,$658.00,Shipped
+so-10439,12/21/2026,Ironside Machine Works,CLN-4001,$192.00,shipped
+SO-10442,21-Dec-2026,Maple Street Books,BRK-3001, $123.00 ,PENDING
+SO-10443,2026-12-21,Bluebonnet Learning Center,CLN-4001,$144.00,refunded
+  ,, ,,,  
+SO-10444,12/22/2026,Harborview Dental Group,OFC-5002,$298.00,SHIPPED
+SO-10445,22-Dec-2026,Tidewater Freight Services,BRK-3002,$216.75,Pending
+SO-10446,2026-12-22,Cedar & Pine Architects,ELC-2002,$399.95,PENDING
+SO-10447,12/23/2026,Summit Ridge Credit Union,ELC-2001,"$1,875.00",pending

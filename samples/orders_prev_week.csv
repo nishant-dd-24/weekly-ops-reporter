@@ -1,0 +1,26 @@
+Order_ID,Order_Date,Customer,SKU,Amount,Status
+SO-10394,2026-12-10,Harborview Dental Group,FUR-1001,"$1,316.00",SHIPPED
+SO-10395,2026-12-10,Maple Street Books,BRK-3001,$123.00,SHIPPED
+SO-10396,12/10/2026,Ironside Machine Works,CLN-4002,$598.00,Shipped
+SO-10397,2026-12-10,Cedar & Pine Architects,ELC-2001,"$1,875.00",SHIPPED
+SO-10398,2026-12-11,Northgate Physical Therapy,OFC-5001,$159.96,SHIPPED
+SO-10399,11-Dec-2026,Summit Ridge Credit Union,FUR-1002,"$2,247.00", shipped
+SO-10400,2026-12-11,Lakeshore Veterinary Clinic,CLN-4001,$192.00,SHIPPED
+SO-10401,2026-12-11,Tidewater Freight Services,BRK-3002,$144.50,SHIPPED
+SO-10402,12/12/2026,Bluebonnet Learning Center,FUR-1001,$658.00,SHIPPED
+SO-10403,2026-12-12,"Redwood County Unified School District, Facilities and Maintenance Office",OFC-5001,"$1,199.70",SHIPPED
+SO-10404,2026-12-12,Harborview Dental Group,BRK-3001,$184.50,Shipped
+SO-10405,2026-12-13,Maple Street Books,ELC-2002,$159.98,SHIPPED
+SO-10406,13-Dec-2026,Ironside Machine Works,OFC-5002,$596.00,SHIPPED
+SO-10407,2026-12-13,Cedar & Pine Architects,CLN-4001,$96.00,CANCELLED
+SO-10408,2026-12-14,Summit Ridge Credit Union,ELC-2001,"$1,250.00",SHIPPED
+SO-10409,12/14/2026,Northgate Physical Therapy,BRK-3001,$61.50,shipped 
+SO-10410,2026-12-14,Tidewater Freight Services,FUR-1001,$987.00,SHIPPED
+SO-10411,2026-12-14,Lakeshore Veterinary Clinic,OFC-5002,$149.00,SHIPPED
+SO-10412,2026-12-15,Bluebonnet Learning Center,BRK-3002,$72.25,SHIPPED
+SO-10413,15-Dec-2026,"Redwood County Unified School District, Facilities and Maintenance Office",CLN-4001,"$1,152.00",SHIPPED
+SO-10414,2026-12-15,Harborview Dental Group,ELC-2002,$239.97,REFUNDED
+SO-10415,2026-12-15,Ironside Machine Works,OFC-5001,$239.94,SHIPPED
+SO-10416,12/16/2026,Maple Street Books,OFC-5001,79.98,SHIPPED
+SO-10417,2026-12-16,Cedar & Pine Architects,FUR-1002,"$1,498.00",SHIPPED
+SO-10418,2026-12-16,Summit Ridge Credit Union,BRK-3001,$246.00,SHIPPED
