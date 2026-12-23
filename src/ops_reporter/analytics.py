@@ -23,6 +23,9 @@ WOW_REVENUE_DROP = "WOW_REVENUE_DROP"
 HIGH = "HIGH"
 MEDIUM = "MEDIUM"
 
+# These orders are valid and still count as orders, but they bring in no money.
+NON_REVENUE_STATUSES = ("CANCELLED", "REFUNDED")
+
 ZERO = Decimal(0)
 
 METRIC_LABELS = {
@@ -34,11 +37,11 @@ METRIC_LABELS = {
 
 METRIC_DEFINITIONS = {
     "total_revenue": (
-        "Sum of all valid orders, including pending, cancelled and refunded ones. "
-        "Orders with a zero, negative or unreadable amount are left out."
+        "Sum of shipped and pending orders. Cancelled and refunded orders, "
+        "and rows with an invalid amount, are left out."
     ),
-    "order_count": "Valid orders, counted once each.",
-    "avg_order_value": "Total revenue divided by orders.",
+    "order_count": "All valid orders, including cancelled and refunded ones.",
+    "avg_order_value": "Total revenue divided by the orders that count towards it.",
     "fulfillment_rate_pct": (
         "Shipped orders as a share of all valid orders. "
         "The change is relative, not in percentage points."
@@ -151,8 +154,10 @@ def compute_kpis(orders: pd.DataFrame) -> KpiReport:
 def revenue_by_category(orders: pd.DataFrame) -> list[CategoryRevenue]:
     """Revenue per category in both weeks, largest current week first."""
     totals: dict[tuple[str, str], Decimal] = {}
-    for period, category, amount in zip(orders["period"], orders["category"], orders["amount"]):
-        totals[period, category] = totals.get((period, category), ZERO) + amount
+    for order in orders.itertuples():
+        amount = ZERO if order.status in NON_REVENUE_STATUSES else order.amount
+        key = (order.period, order.category)
+        totals[key] = totals.get(key, ZERO) + amount
     rows = [
         CategoryRevenue(
             category=category,
@@ -202,13 +207,14 @@ def format_change(delta_pct: Decimal | None) -> str:
 
 
 def _week_metrics(orders: pd.DataFrame) -> WeekMetrics:
-    revenue = sum(orders["amount"], ZERO)
+    amounts = orders.loc[~orders["status"].isin(NON_REVENUE_STATUSES), "amount"]
+    revenue = sum(amounts, ZERO)
     count = len(orders)
     shipped = int((orders["status"] == "SHIPPED").sum())
     return WeekMetrics(
         total_revenue=revenue,
         order_count=count,
-        avg_order_value=revenue / count if count else ZERO,
+        avg_order_value=revenue / len(amounts) if len(amounts) else ZERO,
         fulfillment_rate_pct=Decimal(shipped) * 100 / count if count else ZERO,
     )
 
