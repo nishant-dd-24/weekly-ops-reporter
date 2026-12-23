@@ -6,7 +6,14 @@ from decimal import Decimal
 
 import pandas as pd
 
-from ops_reporter.cleaner import CURRENT, PREVIOUS, CleaningResult
+from ops_reporter.cleaner import (
+    CURRENT,
+    PREVIOUS,
+    CleaningAudit,
+    CleaningResult,
+    clean_orders,
+)
+from ops_reporter.config import Settings
 
 STALLED_ORDER = "STALLED_ORDER"
 INVALID_AMOUNT = "INVALID_AMOUNT"
@@ -17,6 +24,33 @@ HIGH = "HIGH"
 MEDIUM = "MEDIUM"
 
 ZERO = Decimal(0)
+
+METRIC_LABELS = {
+    "total_revenue": "Total revenue",
+    "order_count": "Orders",
+    "avg_order_value": "Average order value",
+    "fulfillment_rate_pct": "Fulfillment rate",
+}
+
+METRIC_DEFINITIONS = {
+    "total_revenue": (
+        "Sum of all valid orders, including pending, cancelled and refunded ones. "
+        "Orders with a zero, negative or unreadable amount are left out."
+    ),
+    "order_count": "Valid orders, counted once each.",
+    "avg_order_value": "Total revenue divided by orders.",
+    "fulfillment_rate_pct": (
+        "Shipped orders as a share of all valid orders. "
+        "The change is relative, not in percentage points."
+    ),
+}
+
+ANOMALY_LABELS = {
+    STALLED_ORDER: "Stalled order",
+    INVALID_AMOUNT: "Invalid amount",
+    UNREADABLE_RECORD: "Unreadable record",
+    WOW_REVENUE_DROP: "Weekly revenue drop",
+}
 
 
 @dataclass(frozen=True)
@@ -55,6 +89,53 @@ class Anomaly:
     # Text when the source value could not be read as a number.
     amount: Decimal | str | None = None
     status: str = ""
+
+
+@dataclass(frozen=True)
+class Report:
+    """Everything the workbook, the digest and the command line show."""
+
+    as_of: date
+    orders: pd.DataFrame
+    audit: CleaningAudit
+    kpis: KpiReport
+    categories: list[CategoryRevenue]
+    anomalies: list[Anomaly]
+    revenue_drop_threshold_pct: float
+
+    @property
+    def headline(self) -> str:
+        delta = self.kpis.wow_delta_pct["total_revenue"]
+        if delta is None:
+            revenue = "Revenue has no previous week to compare with"
+        elif delta == 0:
+            revenue = "Revenue is level with the previous week"
+        else:
+            direction = "down" if delta < 0 else "up"
+            revenue = f"Revenue is {direction} {abs(delta):.1f}% on the previous week"
+        count = len(self.anomalies)
+        attention = "1 item needs" if count == 1 else f"{count or 'No'} items need"
+        return f"{revenue}. {attention} attention."
+
+
+def build_report(settings: Settings, as_of: date) -> Report:
+    cleaned = clean_orders(settings.input_dir)
+    kpis = compute_kpis(cleaned.orders)
+    return Report(
+        as_of=as_of,
+        orders=cleaned.orders,
+        audit=cleaned.audit,
+        kpis=kpis,
+        categories=revenue_by_category(cleaned.orders),
+        anomalies=detect_anomalies(
+            cleaned,
+            kpis,
+            as_of,
+            settings.stalled_days_threshold,
+            settings.revenue_drop_threshold_pct,
+        ),
+        revenue_drop_threshold_pct=settings.revenue_drop_threshold_pct,
+    )
 
 
 def compute_kpis(orders: pd.DataFrame) -> KpiReport:
@@ -101,6 +182,14 @@ def detect_anomalies(
         anomalies,
         key=lambda item: (type_order.index(item.anomaly_type), item.order_date, item.order_id),
     )
+
+
+def format_metric(metric: str, value: Decimal | int) -> str:
+    if metric == "order_count":
+        return f"{value:,}"
+    if metric == "fulfillment_rate_pct":
+        return f"{value:.1f}%"
+    return format_money(value)
 
 
 def format_money(value: Decimal) -> str:

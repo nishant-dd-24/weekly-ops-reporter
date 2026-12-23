@@ -186,11 +186,15 @@ def _deduplicate(rows: pd.DataFrame) -> pd.DataFrame:
 
 
 def _load_catalog(path: Path) -> dict[str, tuple[str, str]]:
-    return {
-        row["sku"].upper(): (row["product"], row["category"] or UNCATEGORIZED)
-        for _, row in _read_rows(path, LOOKUP_COLUMNS)
-        if row["sku"]
-    }
+    """Map each SKU to its product and category. "furniture" and "Furniture" are one category."""
+    catalog = {}
+    spellings: dict[str, str] = {}
+    for _, row in _read_rows(path, LOOKUP_COLUMNS):
+        if row["sku"]:
+            category = row["category"] or UNCATEGORIZED
+            category = spellings.setdefault(category.casefold(), category)
+            catalog[row["sku"].upper()] = (row["product"], category)
+    return catalog
 
 
 def _read_rows(path: Path, required: tuple[str, ...]) -> list[tuple[int, dict[str, str]]]:
