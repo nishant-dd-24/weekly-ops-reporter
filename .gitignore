@@ -1,0 +1,22 @@
+# Local configuration and credentials
+.env
+.clasp.json
+.clasprc.json
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Runtime artifacts
+output/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+~$*.xlsx

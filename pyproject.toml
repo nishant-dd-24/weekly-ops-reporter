@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weekly-ops-reporter"
+version = "1.0.0"
+description = "Weekly operations reporting from messy CSV exports: cleaning, WoW KPIs, anomaly flags, Excel dashboard and email digest"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
