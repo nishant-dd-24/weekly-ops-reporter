@@ -442,7 +442,9 @@ def _display_length(cell: Cell) -> int:
         return 10
     if cell.number_format == MONEY and not isinstance(cell.value, str):
         return len(f"{cell.value:,.2f}") + 1
-    return len(str(cell.value))
+    text = str(cell.value)
+    # Capitals are wider than the digits that Excel measures column widths in.
+    return len(text) + math.ceil(sum(char.isupper() for char in text) / 4)
 
 
 def _fit_row_height(sheet: Worksheet, row: int) -> None:
